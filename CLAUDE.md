@@ -45,4 +45,4 @@ All other sections (Home, About, Services, Experience) use static content and lo
 
 ## Deployment
 
-Not on GitHub Pages. `.github/workflows/ci.yml` only runs lint + build + a check that no GitHub token ended up in `dist/`. The site is deployed to the VPS at `/var/www/nicoryy.com`.
+Not on GitHub Pages. `.github/workflows/ci.yml` only runs lint + build + a check that no GitHub token ended up in `dist/`. The site is deployed to the VPS at `/var/www/nicoryy.com`. GitHub Pages cannot be disabled for a `<user>.github.io` repo, so `.github/workflows/pages-redirect.yml` (manual) publishes only a redirect to nicoryy.com there.

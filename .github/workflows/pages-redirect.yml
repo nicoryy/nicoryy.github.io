@@ -1,0 +1,53 @@
+# O site real roda em https://nicoryy.com (VPS). Como este repositório é o site
+# pessoal da conta (nicoryy.github.io), o GitHub não permite desligar o Pages.
+# Este workflow publica no github.io apenas um redirecionamento para nicoryy.com.
+# Rodar manualmente (Actions → Pages redirect → Run workflow) só se precisar republicar.
+name: Pages redirect
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gerar páginas de redirecionamento
+        run: |
+          mkdir site
+          cat > site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+          <head>
+            <meta charset="UTF-8" />
+            <title>Pedro Nicory</title>
+            <meta name="author" content="Pedro Nicory" />
+            <meta name="robots" content="noindex" />
+            <link rel="canonical" href="https://nicoryy.com/" />
+            <meta http-equiv="refresh" content="0; url=https://nicoryy.com/" />
+            <script>location.replace("https://nicoryy.com" + location.pathname + location.search + location.hash);</script>
+          </head>
+          <body>
+            <p>Este site mudou para <a href="https://nicoryy.com/">nicoryy.com</a>.</p>
+          </body>
+          </html>
+          HTML
+          cp site/index.html site/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: './site'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
