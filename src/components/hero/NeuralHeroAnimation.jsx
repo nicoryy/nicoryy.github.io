@@ -63,7 +63,7 @@ function useIsDesktop() {
   return isDesktop;
 }
 
-function Backdrop({ id }) {
+function Backdrop() {
   return (
     <>
     </>

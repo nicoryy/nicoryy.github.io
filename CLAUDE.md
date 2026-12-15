@@ -9,22 +9,19 @@ npm run dev       # Start Vite dev server with HMR
 npm run build     # Build for production
 npm run lint      # ESLint (zero-warnings policy — lint errors block CI)
 npm run preview   # Preview production build locally
-npm run deploy    # Build + deploy to GitHub Pages via gh-pages
 ```
 
 No test framework is configured.
 
 ## Environment Variables
 
-```
-VITE_SECRET_GITHUB=<github_token>
-```
+None. **Never** put secrets in `VITE_*` variables: Vite inlines them into the public JS bundle (this is how a GitHub token leaked before).
 
-Used in `src/api/github.js` as `import.meta.env.VITE_SECRET_GITHUB`.
+Projects are generated at build time by `scripts/fetch-projects.mjs` into `public/projects.json` (run by the `predev`/`prebuild` hooks; gitignored). In CI it uses the job's automatic, read-only `GITHUB_TOKEN`; locally it runs unauthenticated.
 
 ## Architecture
 
-Single-page React 18 portfolio site built with Vite, styled with Tailwind CSS, deployed to GitHub Pages.
+Single-page React 19 portfolio site built with Vite, styled with Tailwind CSS, deployed to GitHub Pages.
 
 **Sections** (`src/sections/`) are full-page scroll targets assembled in `App.jsx`. Each section corresponds to a nav anchor (`#Welcome`, `#About`, `#Portfolio`, etc.).
 
@@ -32,7 +29,7 @@ Single-page React 18 portfolio site built with Vite, styled with Tailwind CSS, d
 
 **Dynamic data** flows only through the Portfolio section:
 1. `Portfolio.jsx` calls `fetchGitHubData("nicoryy")` on mount
-2. `src/api/github-api.js` fetches public repos, their topics, and contents via GitHub REST API
+2. `src/api/github.js` loads `/projects.json` (generated at build time; the browser never calls the GitHub API)
 3. Repos are filtered by topic tags: `"web"`, `"mobile"`, `"desktop"`
 4. Profile images are fetched from each repo's `/public/profile.png` on `master` or `main` branch
 5. Filtered projects are passed as props to `TabPortfolio.jsx`
@@ -48,4 +45,4 @@ All other sections (Home, About, Services, Experience) use static content and lo
 
 ## Deployment
 
-CI/CD via `.github/workflows/static.yml` — pushes to `main` trigger a build (Node 20) and deploy to GitHub Pages. The `vite.config.js` sets `base: "/"` and allows `nicoryy.com` as a preview host.
+CI/CD via `.github/workflows/static.yml` — pushes to `main` trigger a build (Node 22) and deploy to GitHub Pages. The `vite.config.js` sets `base: "/"` and allows `nicoryy.com` as a preview host.

@@ -1,27 +1,25 @@
-# Simple workflow for deploying static content to GitHub Pages
+# Build + deploy do portfólio no GitHub Pages.
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ['main']
-
-  # Allows you to run this workflow manually from the Actions tab
+  # Atualiza a lista de projetos uma vez por dia (06:00 BRT)
+  schedule:
+    - cron: '0 9 * * *'
   workflow_dispatch:
 
-# Sets the GITHUB_TOKEN permissions to allow deployment to GitHub Pages
+# GITHUB_TOKEN automático: somente leitura do conteúdo + deploy no Pages.
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow one concurrent deployment
 concurrency:
   group: 'pages'
   cancel-in-progress: true
 
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
     environment:
       name: github-pages
@@ -30,21 +28,31 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
       - name: Build
         run: npm run build
+        env:
+          # Usado só por scripts/fetch-projects.mjs (Node, no runner).
+          # Nunca use prefixo VITE_ para tokens: o Vite embute no JS público.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Garantir que nenhum token foi parar no bundle
+        run: |
+          if grep -rEq 'gh[opsu]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}' dist; then
+            echo "::error::Token do GitHub encontrado em dist/ — deploy abortado"; exit 1
+          fi
       - name: Setup Pages
-        uses: actions/configure-pages@v4
+        uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload dist folder
           path: './dist'
       - name: Deploy to GitHub Pages
         id: deployment
