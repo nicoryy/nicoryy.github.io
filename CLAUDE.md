@@ -17,11 +17,11 @@ No test framework is configured.
 
 None. **Never** put secrets in `VITE_*` variables: Vite inlines them into the public JS bundle (this is how a GitHub token leaked before).
 
-Projects are generated at build time by `scripts/fetch-projects.mjs` into `public/projects.json` (run by the `predev`/`prebuild` hooks; gitignored). In CI it uses the job's automatic, read-only `GITHUB_TOKEN`; locally it runs unauthenticated.
+Projects are generated at build time by `scripts/fetch-projects.mjs` into `public/projects.json` (run by the `predev`/`prebuild` hooks; gitignored). In CI it uses the job's automatic, read-only `GITHUB_TOKEN`; locally and on the server it runs unauthenticated (a single API request).
 
 ## Architecture
 
-Single-page React 19 portfolio site built with Vite, styled with Tailwind CSS, deployed to GitHub Pages.
+Single-page React 19 portfolio site built with Vite, styled with Tailwind CSS, served from the VPS at `/var/www/nicoryy.com` (behind Cloudflare).
 
 **Sections** (`src/sections/`) are full-page scroll targets assembled in `App.jsx`. Each section corresponds to a nav anchor (`#Welcome`, `#About`, `#Portfolio`, etc.).
 
@@ -45,4 +45,4 @@ All other sections (Home, About, Services, Experience) use static content and lo
 
 ## Deployment
 
-CI/CD via `.github/workflows/static.yml` — pushes to `main` trigger a build (Node 22) and deploy to GitHub Pages. The `vite.config.js` sets `base: "/"` and allows `nicoryy.com` as a preview host.
+Not on GitHub Pages. `.github/workflows/ci.yml` only runs lint + build + a check that no GitHub token ended up in `dist/`. The site is deployed to the VPS at `/var/www/nicoryy.com`.

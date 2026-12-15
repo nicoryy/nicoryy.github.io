@@ -1,0 +1,34 @@
+# Verificação de lint/build. O deploy é feito no servidor (/var/www/nicoryy.com),
+# não no GitHub Pages.
+name: CI
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          # Usado só por scripts/fetch-projects.mjs (Node, no runner).
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Garantir que nenhum token foi parar no bundle
+        run: |
+          if grep -rEq 'gh[opsu]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}' dist; then
+            echo "::error::Token do GitHub encontrado em dist/"; exit 1
+          fi
